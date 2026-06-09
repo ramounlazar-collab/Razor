@@ -1,6 +1,6 @@
 /**
  * Server-side assembly of enriched watchlist rows + dashboard aggregates.
- * Pulls everything through the FMP data layer; never invents values.
+ * Pulls everything through the market-data layer; never invents values.
  */
 import { listWatchlist } from "@/db/queries";
 import type { WatchlistItem } from "@/db/schema";
@@ -13,7 +13,7 @@ import {
   type BenchmarkInfo,
   type HistPoint,
   type Quote,
-} from "./fmp";
+} from "./marketdata";
 import { convertToAud } from "./currency";
 import { activeSpread, pctChange, upsideToPtPct } from "./performance";
 

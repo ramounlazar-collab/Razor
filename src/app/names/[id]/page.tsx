@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getLatestThesis, getThesisHistory, getWatchlistItem, listNotes } from "@/db/queries";
-import { getBenchmark, getHistorical, getProfile, getQuote, getAudUsd } from "@/lib/fmp";
+import { getBenchmark, getHistorical, getProfile, getQuote, getAudUsd } from "@/lib/marketdata";
 import { convertToAud, formatAud, formatNative } from "@/lib/currency";
 import { pctChange, rebasePair, upsideToPtPct } from "@/lib/performance";
 import { ThesisTabs } from "@/components/ThesisTabs";

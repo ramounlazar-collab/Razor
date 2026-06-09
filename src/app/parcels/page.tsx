@@ -1,5 +1,5 @@
 import { listParcels, getWatchlistItemByTicker } from "@/db/queries";
-import { getQuotes, getAudUsd } from "@/lib/fmp";
+import { getQuotes, getAudUsd } from "@/lib/marketdata";
 import { convertToAud } from "@/lib/currency";
 import { computeParcel, daysUntilReform, REFORM_DATE } from "@/lib/cgt";
 import { ParcelForm } from "@/components/ParcelForm";

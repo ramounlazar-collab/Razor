@@ -2,8 +2,9 @@
 
 A single-user, local-first equity research watchlist for an Australian analyst
 covering ASX building products / industrials / resources with US peer
-visibility. Base currency **AUD**. Market data from **Financial Modeling Prep
-(FMP)**. No login — it runs locally on your machine.
+visibility. Base currency **AUD**. Market data from **Yahoo Finance** (via the
+`yahoo-finance2` library — **no API key required**). No login — it runs locally
+on your machine.
 
 ## Stack
 
@@ -11,31 +12,33 @@ visibility. Base currency **AUD**. Market data from **Financial Modeling Prep
 - **SQLite** via **Drizzle ORM** (`better-sqlite3`) — self-initialising, no
   separate migration step
 - **Recharts** for the price-vs-benchmark chart
-- All FMP access is behind a single server-side module (`src/lib/fmp.ts`) with
-  response caching. **FMP is never called from the client.**
+- All market data access is behind a single server-side module
+  (`src/lib/marketdata.ts`) with response caching. **The data provider is
+  never called from the client**, and the source can be swapped by replacing
+  that one module.
 
 ## Setup
 
 ```bash
 npm install
-cp .env.example .env        # then edit .env and add your FMP_API_KEY
 npm run dev                 # http://localhost:3000
 ```
 
-That's it. On first run the app creates `./data/watchlist.db`, the tables, and
-seeds the watchlist. `npm run test` runs the unit tests for the financial /
-CGT / alert logic.
+That's it — **no API key and no `.env` needed**. On first run the app creates
+`./data/watchlist.db`, the tables, and seeds the watchlist. `npm run test` runs
+the unit tests for the financial / CGT / alert logic.
 
-### Environment variables (`.env`)
+### Environment variables (all optional)
 
-| Variable        | Required | Default                                          | Purpose                          |
-| --------------- | -------- | ------------------------------------------------ | -------------------------------- |
-| `FMP_API_KEY`   | yes      | —                                                | FMP REST API key                 |
-| `FMP_BASE_URL`  | no       | `https://financialmodelingprep.com/api/v3`       | Override the FMP base URL        |
-| `DATABASE_PATH` | no       | `./data/watchlist.db`                            | SQLite file location             |
-| `SETTINGS_PATH` | no       | `./data/settings.json`                           | Alert-threshold settings file    |
+A `.env` file is **optional**. Copy `.env.example` to `.env` only if you want to
+override a default.
 
-**`.env` and the SQLite database are gitignored — never commit secrets or data.**
+| Variable        | Required | Default                  | Purpose                       |
+| --------------- | -------- | ------------------------ | ----------------------------- |
+| `DATABASE_PATH` | no       | `./data/watchlist.db`    | SQLite file location          |
+| `SETTINGS_PATH` | no       | `./data/settings.json`   | Alert-threshold settings file |
+
+**The SQLite database (and any `.env`) are gitignored — never commit data.**
 
 ## Features by page
 
@@ -53,7 +56,7 @@ CGT / alert logic.
   gain/loss (AUD), holding period, 12-month CGT discount eligibility, sortable by
   unrealised gain or eligibility date; **PROPOSED reform watch** banner counting
   down to 1 July 2027.
-- **Earnings** (`/earnings`) — merged FMP earnings calendar + manual overrides
+- **Earnings** (`/earnings`) — merged Yahoo earnings dates + manual overrides
   (override wins on conflict).
 - **Settings** (`/settings`) — alert thresholds.
 
@@ -75,30 +78,42 @@ window, and active-vs-benchmark spread since added.
 
 ## Ticker & currency conventions
 
-- **ASX** tickers use the **`.AX`** suffix on FMP (e.g. `JHX.AX`, `RWC.AX`,
-  `REH.AX`, `BSL.AX`, `WOR.AX`, `DNL.AX`, `PDN.AX`).
+- **ASX** tickers use the **`.AX`** suffix (e.g. `JHX.AX`, `RWC.AX`, `REH.AX`,
+  `BSL.AX`, `WOR.AX`, `DNL.AX`, `PDN.AX`) — the same convention Yahoo uses.
 - **US** tickers are plain (e.g. `MAS`, `TREX`, `FBIN`, `AZEK`).
-- **FX**: `AUDUSD` (USD per 1 AUD) from FMP. Native-currency values are stored;
-  AUD conversion happens at display time using live FX. Since-added AUD returns
-  use the historical FX rate on `date_added`.
-- **Benchmark**: S&P/ASX 200 via FMP index symbol **`^AXJO`**. If `^AXJO` is
-  unavailable on the current FMP plan, the app falls back to **`STW.AX`** and
-  labels which proxy is in use in the UI.
+- **FX**: `AUDUSD=X` (USD per 1 AUD) from Yahoo. Native-currency values are
+  stored; AUD conversion happens at display time using live FX. Since-added AUD
+  returns use the historical FX rate on `date_added`.
+- **Benchmark**: S&P/ASX 200 via the Yahoo index symbol **`^AXJO`** (used
+  directly — no proxy fallback). The benchmark in use is labelled in the UI.
 
-## FMP endpoints used (all v3 REST, via `src/lib/fmp.ts`)
+## Yahoo (yahoo-finance2) calls used (via `src/lib/marketdata.ts`)
 
-| Purpose                  | Endpoint                                       | Cache TTL |
-| ------------------------ | ---------------------------------------------- | --------- |
-| Batch quotes             | `/quote/{symbols}`                             | 5 min     |
-| AUDUSD FX                 | `/quote/AUDUSD`                                | 5 min     |
-| Benchmark quote          | `/quote/^AXJO` (fallback `/quote/STW.AX`)      | 5 min     |
-| Company profile          | `/profile/{symbol}`                            | 24 h      |
-| Historical daily closes  | `/historical-price-full/{symbol}?from=&to=`    | 24 h      |
-| Earnings calendar        | `/earning_calendar?from=&to=`                  | 24 h      |
+| Purpose                  | yahoo-finance2 call                                      | Cache TTL |
+| ------------------------ | -------------------------------------------------------- | --------- |
+| Batch quotes             | `quote([...symbols])`                                    | 5 min     |
+| AUDUSD FX                 | `quote("AUDUSD=X")`                                      | 5 min     |
+| Benchmark quote          | `quote("^AXJO")`                                         | 5 min     |
+| 52-week high / low        | from the quote payload (`fiftyTwoWeekHigh` / `…Low`)    | 5 min     |
+| Company profile          | `quoteSummary(symbol, { modules: ["assetProfile","price"] })` | 24 h |
+| Historical daily closes  | `chart(symbol, { period1, period2, interval: "1d" })`    | 24 h      |
+| Earnings dates           | `quoteSummary(symbol, { modules: ["calendarEvents"] })`  | 24 h      |
 
 The **Refresh quotes** button invalidates the quote/FX/benchmark cache so the
-next load hits FMP. If a call fails or the key is missing, the UI shows an
-explicit **“data unavailable”** state — the app never invents prices.
+next load re-fetches from Yahoo. If a call fails, the UI shows an explicit
+**“data unavailable”** state — the app never invents prices.
+
+### Known yahoo-finance2 caveats
+
+- It uses Yahoo's **unofficial** endpoints — no SLA. Yahoo can change or
+  rate-limit them, so treat data as best-effort and expect occasional gaps
+  (handled as “data unavailable”).
+- **ASX earnings dates are unreliable.** That's why `earnings_overrides`
+  exists and **wins over Yahoo on conflict** — set a manual date on the Earnings
+  page where Yahoo is missing or wrong.
+- Requires outbound network access to Yahoo Finance hosts
+  (`query1`/`query2.finance.yahoo.com`).
+- `^AXJO` and `=X` FX symbols follow Yahoo's conventions, not FMP's.
 
 ## Data model (SQLite)
 
@@ -107,7 +122,7 @@ explicit **“data unavailable”** state — the app never invents prices.
 - `theses` — bull/base/bear/catalysts/risks; **append-only** (new row per save,
   full history retained)
 - `notes` — timestamped research log per name
-- `earnings_overrides` — manual next-report dates (FMP ASX coverage is patchy)
+- `earnings_overrides` — manual next-report dates (Yahoo ASX dates are unreliable)
 - `cgt_parcels` — units, acquisition date, AUD cost base (incl. brokerage)
 
 ## Visual style
@@ -122,7 +137,7 @@ upside/downside to PT, unrealised gain/loss, and active-vs-benchmark spread.
 `JHX.AX` (BUY, PT **A$6.50** — flagged as a post-consolidation basis to confirm
 before relying on it), `RWC.AX`, `REH.AX`, `BSL.AX`, `WOR.AX`, `DNL.AX`,
 `PDN.AX`. Ratings/PTs are left blank where not given. Seed prices are **not**
-invented — since-added performance is derived from FMP historical closes on
+invented — since-added performance is derived from Yahoo historical closes on
 `date_added`.
 
 ## Tax disclaimer
@@ -134,5 +149,5 @@ Consult a registered tax adviser before acting.
 ## Notes
 
 - Local only — no authentication, multi-user support, or deployment config.
-- The FMP integration is isolated in `src/lib/fmp.ts` so the data source can be
-  swapped later.
+- The market-data integration is isolated in `src/lib/marketdata.ts` so the
+  data source can be swapped by replacing that one module.

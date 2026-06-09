@@ -1,10 +1,10 @@
 /**
- * Merged earnings view: FMP earnings-calendar results for watchlist tickers
- * plus manual rows from earnings_overrides. Manual override WINS on conflict
- * (FMP's ASX coverage is patchy).
+ * Merged earnings view: Yahoo calendarEvents earnings dates for watchlist
+ * tickers plus manual rows from earnings_overrides. Manual override WINS on
+ * conflict (Yahoo's ASX earnings dates are unreliable).
  */
 import { listEarningsOverrides, listWatchlist } from "@/db/queries";
-import { getEarningsCalendar } from "./fmp";
+import { getEarningsCalendar } from "./marketdata";
 import { daysBetween } from "./cgt";
 
 export interface MergedEarnings {

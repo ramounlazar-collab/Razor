@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { eq } from "drizzle-orm";
 import { db } from "@/db";
 import { cgtParcels, earningsOverrides, notes, theses, watchlistItems } from "@/db/schema";
-import { getQuote, invalidateQuotes } from "@/lib/fmp";
+import { getQuote, invalidateQuotes } from "@/lib/marketdata";
 import { saveThresholds } from "@/lib/settings";
 import type { AlertThresholds } from "@/lib/alerts";
 
