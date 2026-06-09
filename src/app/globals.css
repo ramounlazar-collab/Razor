@@ -1,0 +1,341 @@
+/* ── Palette (strict blue ladder per spec) ──────────────────────────────────
+   Red/green appear ONLY as functional signal classes (.pos / .neg), used on:
+   daily price change, upside/downside to PT, unrealised gain/loss, and
+   active-vs-benchmark spread. Nothing else. No orange anywhere. */
+:root {
+  --navy: #1f3864;
+  --mid-blue: #2e5496;
+  --light-blue: #8eaadc;
+  --pale-blue: #d6e0f0;
+  --grey-text: #595959;
+  --grey-border: #a6a6a6;
+  --card-bg: #f2f2f2;
+  --white: #ffffff;
+  /* Functional-only signal colours */
+  --pos: #1e7e34; /* green — gains / upside */
+  --neg: #c0392b; /* red — losses / downside */
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background: var(--white);
+  color: var(--grey-text);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+a {
+  color: var(--mid-blue);
+  text-decoration: none;
+}
+a:hover {
+  text-decoration: underline;
+}
+
+h1,
+h2,
+h3 {
+  color: var(--navy);
+  margin: 0 0 0.5rem;
+}
+
+/* ── Layout ──────────────────────────────────────────────────────────────── */
+.app-nav {
+  background: var(--white);
+  border-bottom: 1px solid var(--grey-border);
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  padding: 0.75rem 1.5rem;
+}
+.app-nav .brand {
+  color: var(--navy);
+  font-weight: 700;
+  font-size: 1.05rem;
+  margin-right: 0.5rem;
+}
+.app-nav a {
+  color: var(--mid-blue);
+  font-weight: 500;
+  padding: 0.25rem 0;
+}
+.app-nav a.active {
+  color: var(--navy);
+  border-bottom: 2px solid var(--light-blue);
+}
+.app-main {
+  padding: 1.5rem;
+  max-width: 1280px;
+  margin: 0 auto;
+}
+
+/* ── Section header: navy text with thin mid-blue left rule ──────────────── */
+.section-header {
+  border-left: 3px solid var(--mid-blue);
+  padding-left: 0.6rem;
+  margin: 1.5rem 0 0.75rem;
+}
+.section-header h2 {
+  margin: 0;
+  font-size: 1.15rem;
+}
+.section-header .sub {
+  color: var(--mid-blue);
+  font-size: 0.85rem;
+}
+
+/* ── KPI cards: light-grey fill, navy figures ────────────────────────────── */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 1rem;
+}
+.kpi-card {
+  background: var(--card-bg);
+  border: 1px solid var(--grey-border);
+  border-radius: 6px;
+  padding: 1rem;
+}
+.kpi-card .label {
+  color: var(--grey-text);
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+.kpi-card .figure {
+  color: var(--navy);
+  font-size: 1.6rem;
+  font-weight: 700;
+  margin-top: 0.25rem;
+}
+.kpi-card .figure.sub {
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--mid-blue);
+}
+
+/* ── Generic card ─────────────────────────────────────────────────────────── */
+.card {
+  background: var(--card-bg);
+  border: 1px solid var(--grey-border);
+  border-radius: 6px;
+  padding: 1rem;
+  margin-bottom: 1rem;
+}
+
+/* ── Tables ───────────────────────────────────────────────────────────────── */
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--white);
+  font-size: 0.85rem;
+}
+.data-table thead th {
+  background: var(--navy);
+  color: var(--white);
+  text-align: left;
+  padding: 0.5rem 0.6rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.data-table thead th.num,
+.data-table tbody td.num {
+  text-align: right;
+}
+.data-table tbody td {
+  padding: 0.5rem 0.6rem;
+  border-bottom: 1px solid var(--grey-border);
+  white-space: nowrap;
+}
+.data-table tbody tr:nth-child(even) {
+  background: var(--pale-blue);
+}
+.data-table tbody tr:hover {
+  background: var(--light-blue);
+}
+.data-table .muted {
+  color: var(--grey-border);
+}
+
+/* ── Functional signal colours (ONLY allowed red/green) ──────────────────── */
+.pos {
+  color: var(--pos);
+}
+.neg {
+  color: var(--neg);
+}
+
+/* ── Buttons / controls (mid-blue) ───────────────────────────────────────── */
+button,
+.btn {
+  background: var(--mid-blue);
+  color: var(--white);
+  border: none;
+  border-radius: 4px;
+  padding: 0.45rem 0.8rem;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+button:hover,
+.btn:hover {
+  background: var(--navy);
+}
+button.secondary,
+.btn.secondary {
+  background: var(--white);
+  color: var(--mid-blue);
+  border: 1px solid var(--light-blue);
+}
+button.danger {
+  background: var(--white);
+  color: var(--neg);
+  border: 1px solid var(--grey-border);
+}
+button:disabled {
+  background: var(--grey-border);
+  cursor: not-allowed;
+}
+
+input,
+select,
+textarea {
+  border: 1px solid var(--grey-border);
+  border-radius: 4px;
+  padding: 0.4rem 0.5rem;
+  font-size: 0.85rem;
+  font-family: inherit;
+  color: var(--grey-text);
+  background: var(--white);
+}
+input:focus,
+select:focus,
+textarea:focus {
+  outline: none;
+  border-color: var(--mid-blue);
+}
+label {
+  display: block;
+  font-size: 0.8rem;
+  color: var(--mid-blue);
+  margin-bottom: 0.2rem;
+  font-weight: 500;
+}
+.field {
+  margin-bottom: 0.75rem;
+}
+.row {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+.row > .field {
+  flex: 1;
+  min-width: 160px;
+}
+
+/* ── Badges & pills ──────────────────────────────────────────────────────── */
+.badge {
+  display: inline-block;
+  padding: 0.1rem 0.45rem;
+  border-radius: 10px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  background: var(--pale-blue);
+  color: var(--navy);
+}
+.badge.rating {
+  border: 1px solid var(--light-blue);
+}
+
+/* ── Tabs ─────────────────────────────────────────────────────────────────── */
+.tabs {
+  display: flex;
+  gap: 0.25rem;
+  border-bottom: 1px solid var(--grey-border);
+  margin-bottom: 1rem;
+}
+.tabs button {
+  background: var(--white);
+  color: var(--mid-blue);
+  border: 1px solid var(--grey-border);
+  border-bottom: none;
+  border-radius: 4px 4px 0 0;
+}
+.tabs button.active {
+  background: var(--navy);
+  color: var(--white);
+}
+
+/* ── Banner (reform watch) ───────────────────────────────────────────────── */
+.banner {
+  background: var(--pale-blue);
+  border: 1px solid var(--light-blue);
+  border-left: 4px solid var(--navy);
+  border-radius: 6px;
+  padding: 1rem;
+  margin-bottom: 1rem;
+}
+.banner h3 {
+  margin-top: 0;
+}
+.banner .disclaimer {
+  font-size: 0.78rem;
+  color: var(--grey-text);
+  margin-top: 0.5rem;
+}
+
+/* ── Misc ─────────────────────────────────────────────────────────────────── */
+.notice {
+  font-size: 0.82rem;
+  color: var(--grey-text);
+}
+.unavailable {
+  color: var(--grey-border);
+  font-style: italic;
+}
+.timestamp {
+  color: var(--grey-text);
+  font-size: 0.8rem;
+}
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin-bottom: 1rem;
+}
+.spacer {
+  flex: 1;
+}
+.alert-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.alert-list li {
+  padding: 0.5rem 0.6rem;
+  border-bottom: 1px solid var(--grey-border);
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+}
+.alert-list li:last-child {
+  border-bottom: none;
+}
+.note-entry {
+  border-left: 2px solid var(--light-blue);
+  padding: 0.25rem 0 0.25rem 0.75rem;
+  margin-bottom: 0.75rem;
+}
+.note-entry .ts {
+  color: var(--mid-blue);
+  font-size: 0.78rem;
+  font-weight: 600;
+}
